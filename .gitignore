@@ -1,7 +1,8 @@
-# Environment and secrets
+﻿# Environment and secrets
 .env
 .env.*
 !.env.example
+.streamlit/secrets.toml
 
 # Python
 __pycache__/
@@ -14,5 +15,8 @@ venv/
 .vscode/
 .idea/
 
-# Local documents and generated data
+# Local uploaded documents
 data/uploaded_pdfs/
+
+# Other generated files
+*.log
