@@ -1,14 +1,31 @@
+import subprocess
+import sys
+from pathlib import Path
+
 import streamlit as st
-from dotenv import load_dotenv
+from streamlit.runtime.scriptrunner import get_script_run_ctx
 
-# LOAD ENV FIRST
-load_dotenv()
+if __name__ == "__main__" and get_script_run_ctx(suppress_warning=True) is None:
+    raise SystemExit(
+        subprocess.call(
+            [
+                sys.executable,
+                "-m",
+                "streamlit",
+                "run",
+                str(Path(__file__).resolve()),
+            ]
+        )
+    )
 
+from rag.config import get_api_key
+from rag.utils import safe_error_message
 from rag.loader import load_multiple_pdfs
 from rag.chunker import chunk_documents
-from rag.embedder import build_vector_store
+from rag.embedder import build_vector_store, load_vector_store
 from rag.retriever import retrieve_relevant_chunks
 from rag.generator import generate_answer
+
 
 st.set_page_config(
     page_title="DocMind — AI PDF Assistant",
@@ -23,7 +40,11 @@ if "messages" not in st.session_state:
     st.session_state.messages = []
 
 if "vector_store" not in st.session_state:
-    st.session_state.vector_store = None
+    try:
+        st.session_state.vector_store = load_vector_store()
+    except Exception as exc:
+        st.error(f"Could not load the saved knowledge base: {safe_error_message(exc)}")
+        st.stop()
 
 with st.sidebar:
     st.header("📄 Upload PDFs")
@@ -41,8 +62,17 @@ with st.sidebar:
     if uploaded_files:
         if st.button("🚀 Build Knowledge Base"):
             try:
+                get_api_key()
+                docs = []
                 with st.spinner("Loading documents..."):
-                    docs = load_multiple_pdfs(uploaded_files)
+                    for uploaded_file in uploaded_files:
+                        try:
+                            docs.extend(load_multiple_pdfs([uploaded_file]))
+                        except Exception as exc:
+                            st.warning(
+                                f"Skipped {Path(uploaded_file.name).name}: "
+                                f"{safe_error_message(exc)}"
+                            )
 
                 with st.spinner("Chunking documents..."):
                     chunks = chunk_documents(
@@ -51,15 +81,19 @@ with st.sidebar:
                         chunk_overlap
                     )
 
+                if not chunks:
+                    st.error("No readable text was found in the selected PDFs.")
+                    st.stop()
+
                 with st.spinner("Creating vector store..."):
                     vector_store = build_vector_store(chunks)
 
                 st.session_state.vector_store = vector_store
 
-                st.success("Knowledge base created successfully!")
+                st.success("Knowledge base saved successfully.")
 
-            except Exception as e:
-                st.error(f"Error: {e}")
+            except Exception as exc:
+                st.error(f"Could not build the knowledge base: {safe_error_message(exc)}")
 
 if st.session_state.vector_store is None:
     st.info("Upload PDFs and create the knowledge base to begin.")
@@ -103,5 +137,5 @@ if question:
                 "content": result["answer"]
             })
 
-        except Exception as e:
-            st.error(f"Error: {e}")
+        except Exception as exc:
+            st.error(f"Could not answer the question: {safe_error_message(exc)}")

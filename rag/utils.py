@@ -1,9 +1,7 @@
 """Utility helpers for the DocMind RAG package."""
 
+from rag.config import redact_api_key
 
-def ensure_list(value):
-    if value is None:
-        return []
-    if isinstance(value, list):
-        return value
-    return [value]
+
+def safe_error_message(error):
+    return redact_api_key(error)

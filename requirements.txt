@@ -1,14 +1,7 @@
 streamlit
-python-dotenv
-
-langchain
+python-dotenv>=1.0,<2
 langchain-community
 langchain-text-splitters
-
 faiss-cpu
 pypdf
-
-sentence-transformers
-
-langchain-ollama
-ollama
+langchain-google-genai==4.2.6

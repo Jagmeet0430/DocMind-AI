@@ -1,6 +1,18 @@
-.venv/
-ragenv/
-__pycache__/
+# Environment and secrets
 .env
-vector_store/
-*.pyc
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# IDE
+.vscode/
+.idea/
+
+# Local documents and generated data
+data/uploaded_pdfs/
