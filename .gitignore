@@ -1,4 +1,4 @@
-﻿# Environment and secrets
+# Environment and secrets
 .env
 .env.*
 !.env.example
@@ -15,8 +15,9 @@ venv/
 .vscode/
 .idea/
 
-# Local uploaded documents
+# Local uploaded documents and vector store
 data/uploaded_pdfs/
+vector_store/
 
 # Other generated files
 *.log

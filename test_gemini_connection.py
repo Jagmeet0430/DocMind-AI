@@ -66,6 +66,9 @@ def report_credential():
     return True
 
 
+__test__ = False
+
+
 def test_embeddings():
     from rag.embedder import get_embedding_model
 
@@ -75,6 +78,9 @@ def test_embeddings():
     if not vector or not all(math.isfinite(float(value)) for value in vector):
         raise RuntimeError("Embedding API returned an empty or invalid vector.")
     print(f"Embedding API ({EMBEDDING_MODEL}): PASS; dimensions={len(vector)}")
+
+
+test_embeddings.__test__ = False
 
 
 def test_chat(model_name=MODEL_NAME):
@@ -93,6 +99,9 @@ def test_chat(model_name=MODEL_NAME):
     if not has_content:
         raise RuntimeError("Chat API returned an empty response.")
     print(f"Chat API ({model_name}): PASS; response content received.")
+
+
+test_chat.__test__ = False
 
 
 def run_test(label, operation):

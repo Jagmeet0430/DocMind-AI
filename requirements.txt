@@ -2,6 +2,6 @@ streamlit
 python-dotenv>=1.0,<2
 langchain-community
 langchain-text-splitters
-faiss-cpu
+faiss-cpu==1.16.0
 pypdf
 langchain-google-genai==4.2.6

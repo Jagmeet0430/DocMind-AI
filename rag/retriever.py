@@ -3,8 +3,10 @@ import math
 
 
 def retrieve_relevant_chunks(query, vector_store, k=4):
-    if not query.strip():
+    if not query or not str(query).strip():
         raise ValueError("Search query cannot be empty.")
+    if vector_store is None:
+        raise ValueError("Vector store is not initialized.")
     if k < 1:
         raise ValueError("Top K must be greater than zero.")
 

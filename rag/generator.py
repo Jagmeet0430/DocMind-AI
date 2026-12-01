@@ -64,13 +64,13 @@ def _http_status(error):
                     return int(value)
                 except (TypeError, ValueError):
                     match = re.search(
-                        r"\b(400|401|403|429|500|502|503)\b", str(value)
+                        r"\b(400|401|403|429|500|502|503|504)\b", str(value)
                     )
                     if match:
                         return int(match.group(1))
 
         match = re.search(
-            r"\b(?:HTTP\s*)?(400|401|403|429|500|502|503)\b",
+            r"\b(?:HTTP\s*)?(400|401|403|429|500|502|503|504)\b",
             str(item),
             re.IGNORECASE,
         )
